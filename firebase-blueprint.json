@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user recovery profile and customizable anonymous identity (zero PII exposed publicly).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "anonymousAlias": { "type": "string", "description": "User-chosen or auto-generated anonymous display nickname (2-30 chars)." },
+        "avatarIconId": { "type": "string", "description": "Selected anonymous nature avatar icon key." },
+        "avatarColorId": { "type": "string", "description": "Selected avatar background color token key." },
+        "mascotColorId": { "type": "string", "description": "Selected animated mascot body color key." },
+        "mascotAccessoryId": { "type": "string", "description": "Selected animated mascot accessory key." },
+        "dailyCigaretteBaseline": { "type": "integer", "description": "Average cigarettes or vape sessions per day before quitting." },
+        "dailySpendBaselineIdr": { "type": "integer", "description": "Estimated daily spend on cigarettes/vape in IDR." },
+        "quitStartEpochMs": { "type": "integer", "description": "Epoch milliseconds when the user started their smoke-free journey." },
+        "totalMissionsCompleted": { "type": "integer", "description": "Cumulative exercise missions completed." },
+        "currentStreakDays": { "type": "integer", "description": "Current consecutive days with healthy logs or missions." },
+        "earnedBadgeIds": { "type": "array", "description": "List of unlocked appreciation badge IDs." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether initial anonymous profile setup is complete." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "anonymousAlias",
+        "avatarIconId",
+        "avatarColorId",
+        "dailyCigaretteBaseline",
+        "dailySpendBaselineIdr",
+        "quitStartEpochMs",
+        "totalMissionsCompleted",
+        "currentStreakDays",
+        "earnedBadgeIds",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CravingLog": {
+      "title": "CravingLog",
+      "description": "Daily craving frequency, trigger note, and estimated spending/savings log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "urgeFrequency": { "type": "integer", "description": "Number of times craving occurred today (0-100)." },
+        "intensity": { "type": "string", "enum": ["RINGAN", "SEDANG", "KUAT"], "description": "Peak urge intensity." },
+        "resistedCount": { "type": "integer", "description": "Number of cravings successfully resisted today." },
+        "estimatedSpendIdr": { "type": "integer", "description": "Estimated IDR spent on smoking/vaping today." },
+        "estimatedSavedIdr": { "type": "integer", "description": "Estimated IDR saved by resisting today." },
+        "triggerNote": { "type": "string", "description": "Optional short note about triggers (0-160 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "urgeFrequency",
+        "intensity",
+        "resistedCount",
+        "estimatedSpendIdr",
+        "estimatedSavedIdr",
+        "triggerNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MissionProgress": {
+      "title": "MissionProgress",
+      "description": "Tracks how many times each Light-to-Intense exercise mission has been completed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "missionId": { "type": "string", "description": "Identifier of the exercise mission." },
+        "difficultyTier": { "type": "string", "enum": ["LIGHT", "MODERATE", "INTENSE"], "description": "Mission intensity level." },
+        "completedCount": { "type": "integer", "description": "Total completions for this mission." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "missionId",
+        "difficultyTier",
+        "completedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Anonymous progress post shared in the community feed without any real identity.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "description": "Author UID for security ownership only (never rendered in UI)." },
+        "authorAlias": { "type": "string", "description": "Author anonymous nickname." },
+        "authorAvatarId": { "type": "string", "description": "Author anonymous avatar icon ID." },
+        "authorAvatarColorId": { "type": "string", "description": "Author anonymous avatar color ID." },
+        "daysSmokeFree": { "type": "integer", "description": "Days smoke/vape-free at time of posting." },
+        "moneySavedIdr": { "type": "integer", "description": "Cumulative money saved in IDR." },
+        "missionsCount": { "type": "integer", "description": "Exercise missions completed at time of posting." },
+        "badgeLabel": { "type": "string", "description": "Highlighted appreciation badge label." },
+        "progressMessage": { "type": "string", "description": "Short encouragement or progress update (3-280 chars)." },
+        "supportCount": { "type": "integer", "description": "Count of supportive reactions from other users." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "authorUid",
+        "authorAlias",
+        "authorAvatarId",
+        "authorAvatarColorId",
+        "daysSmokeFree",
+        "moneySavedIdr",
+        "missionsCount",
+        "badgeLabel",
+        "progressMessage",
+        "supportCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Supportive typed comment on a community progress post, filtered against hate speech/SARA/insults.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Parent community post ID." },
+        "authorUid": { "type": "string", "description": "Author UID for ownership enforcement only." },
+        "authorAlias": { "type": "string", "description": "Commenter anonymous nickname." },
+        "authorAvatarId": { "type": "string", "description": "Commenter anonymous avatar icon ID." },
+        "authorAvatarColorId": { "type": "string", "description": "Commenter anonymous avatar color ID." },
+        "commentText": { "type": "string", "description": "Supportive message (2-200 chars), moderated against SARA and insults." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": [
+        "postId",
+        "authorUid",
+        "authorAlias",
+        "authorAvatarId",
+        "authorAvatarColorId",
+        "commentText",
+        "createdAt"
+      ]
+    },
+    "AppReview": {
+      "title": "AppReview",
+      "description": "Anonymous app star rating (1-5) and constructive user suggestion displayed below the community feed.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "description": "Author UID for ownership enforcement only." },
+        "authorAlias": { "type": "string", "description": "Reviewer anonymous nickname." },
+        "authorAvatarId": { "type": "string", "description": "Reviewer avatar icon ID." },
+        "authorAvatarColorId": { "type": "string", "description": "Reviewer avatar color ID." },
+        "rating": { "type": "integer", "description": "Star rating from 1 to 5." },
+        "suggestionText": { "type": "string", "description": "App feedback or feature suggestion (3-280 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "authorUid",
+        "authorAlias",
+        "authorAvatarId",
+        "authorAvatarColorId",
+        "rating",
+        "suggestionText",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and customizable anonymous identity."
+    },
+    "/users/{userId}/craving_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CravingLog" },
+      "description": "Private daily craving and spending logs scoped per user."
+    },
+    "/users/{userId}/mission_progress/{missionId}": {
+      "schema": { "$ref": "#/entities/MissionProgress" },
+      "description": "Private exercise mission completion records scoped per user."
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Anonymous community progress posts visible to authenticated users."
+    },
+    "/community_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/CommunityComment" },
+      "description": "Supportive anonymous comments under each community progress post."
+    },
+    "/app_reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/AppReview" },
+      "description": "Anonymous app ratings and suggestions displayed below the community feed."
+    }
+  }
+}

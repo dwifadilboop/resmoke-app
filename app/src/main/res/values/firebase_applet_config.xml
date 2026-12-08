@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-hirupnap-d25bbfd1-76c7-4e39-853a-d0dd2bba3262</string>
+    <string name="recaptcha_site_key" translatable="false">6LeOdUAuAAAAAO5ROVIEiOb6ULgF55dgJw4ZmFHM</string>
+</resources>

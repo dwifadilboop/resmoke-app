@@ -1,0 +1,318 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isCleanCommunityText(text) {
+      return text is string &&
+             !text.matches('.*(?i)(anjing|bangsat|babi|tolol|goblok|goblog|bodoh|idiot|kafir|pribumi|monyet|kontol|memek|ngentot|brengsek|bajingan|pecundang|sampah|banci|bohong|pembohong|penipu|munafik|bacot|bacod|culun|cupu|rasis|fuck|bitch|shit|asshole|retard).*');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.anonymousAlias is string && data.anonymousAlias.size() >= 2 && data.anonymousAlias.size() <= 30 &&
+             isCleanCommunityText(data.anonymousAlias) &&
+             data.avatarIconId is string && data.avatarIconId.size() >= 1 && data.avatarIconId.size() <= 32 &&
+             data.avatarColorId is string && data.avatarColorId.size() >= 1 && data.avatarColorId.size() <= 32 &&
+             (!('mascotColorId' in data) || (data.mascotColorId is string && data.mascotColorId.size() >= 1 && data.mascotColorId.size() <= 32)) &&
+             (!('mascotAccessoryId' in data) || (data.mascotAccessoryId is string && data.mascotAccessoryId.size() >= 1 && data.mascotAccessoryId.size() <= 32)) &&
+             data.dailyCigaretteBaseline is int && data.dailyCigaretteBaseline >= 0 && data.dailyCigaretteBaseline <= 200 &&
+             data.dailySpendBaselineIdr is int && data.dailySpendBaselineIdr >= 0 && data.dailySpendBaselineIdr <= 5000000 &&
+             data.quitStartEpochMs is int && data.quitStartEpochMs >= 0 &&
+             data.totalMissionsCompleted is int && data.totalMissionsCompleted >= 0 && data.totalMissionsCompleted <= 100000 &&
+             data.currentStreakDays is int && data.currentStreakDays >= 0 && data.currentStreakDays <= 36500 &&
+             data.earnedBadgeIds is list && data.earnedBadgeIds.size() <= 30 &&
+             (data.earnedBadgeIds.size() == 0 || data.earnedBadgeIds[0] is string) &&
+             data.onboardingCompleted is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCravingLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.urgeFrequency is int && data.urgeFrequency >= 0 && data.urgeFrequency <= 100 &&
+             data.intensity in ['RINGAN', 'SEDANG', 'KUAT'] &&
+             data.resistedCount is int && data.resistedCount >= 0 && data.resistedCount <= 100 &&
+             data.estimatedSpendIdr is int && data.estimatedSpendIdr >= 0 && data.estimatedSpendIdr <= 5000000 &&
+             data.estimatedSavedIdr is int && data.estimatedSavedIdr >= 0 && data.estimatedSavedIdr <= 5000000 &&
+             data.triggerNote is string && data.triggerNote.size() <= 160 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMissionProgress(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.missionId is string && data.missionId.size() >= 1 && data.missionId.size() <= 64 &&
+             data.difficultyTier in ['LIGHT', 'MODERATE', 'INTENSE'] &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 10000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.authorAlias is string && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 30 &&
+             isCleanCommunityText(data.authorAlias) &&
+             data.authorAvatarId is string && data.authorAvatarId.size() >= 1 && data.authorAvatarId.size() <= 32 &&
+             data.authorAvatarColorId is string && data.authorAvatarColorId.size() >= 1 && data.authorAvatarColorId.size() <= 32 &&
+             data.daysSmokeFree is int && data.daysSmokeFree >= 0 && data.daysSmokeFree <= 36500 &&
+             data.moneySavedIdr is int && data.moneySavedIdr >= 0 && data.moneySavedIdr <= 1000000000 &&
+             data.missionsCount is int && data.missionsCount >= 0 && data.missionsCount <= 100000 &&
+             data.badgeLabel is string && data.badgeLabel.size() <= 40 &&
+             data.progressMessage is string && data.progressMessage.size() >= 3 && data.progressMessage.size() <= 280 &&
+             isCleanCommunityText(data.progressMessage) &&
+             data.supportCount is int && data.supportCount >= 0 && data.supportCount <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCommunityComment(data) {
+      return data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 128 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.authorAlias is string && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 30 &&
+             isCleanCommunityText(data.authorAlias) &&
+             data.authorAvatarId is string && data.authorAvatarId.size() >= 1 && data.authorAvatarId.size() <= 32 &&
+             data.authorAvatarColorId is string && data.authorAvatarColorId.size() >= 1 && data.authorAvatarColorId.size() <= 32 &&
+             data.commentText is string && data.commentText.size() >= 2 && data.commentText.size() <= 200 &&
+             isCleanCommunityText(data.commentText) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAppReview(data) {
+      return data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.authorAlias is string && data.authorAlias.size() >= 2 && data.authorAlias.size() <= 30 &&
+             isCleanCommunityText(data.authorAlias) &&
+             data.authorAvatarId is string && data.authorAvatarId.size() >= 1 && data.authorAvatarId.size() <= 32 &&
+             data.authorAvatarColorId is string && data.authorAvatarColorId.size() >= 1 && data.authorAvatarColorId.size() <= 32 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.suggestionText is string && data.suggestionText.size() >= 3 && data.suggestionText.size() <= 280 &&
+             isCleanCommunityText(data.suggestionText) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'anonymousAlias', 'avatarIconId', 'avatarColorId',
+                         'dailyCigaretteBaseline', 'dailySpendBaselineIdr', 'quitStartEpochMs',
+                         'totalMissionsCompleted', 'currentStreakDays', 'earnedBadgeIds',
+                         'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'anonymousAlias', 'avatarIconId', 'avatarColorId',
+                         'mascotColorId', 'mascotAccessoryId',
+                         'dailyCigaretteBaseline', 'dailySpendBaselineIdr', 'quitStartEpochMs',
+                         'totalMissionsCompleted', 'currentStreakDays', 'earnedBadgeIds',
+                         'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'anonymousAlias', 'avatarIconId', 'avatarColorId',
+                         'mascotColorId', 'mascotAccessoryId',
+                         'dailyCigaretteBaseline', 'dailySpendBaselineIdr', 'quitStartEpochMs',
+                         'totalMissionsCompleted', 'currentStreakDays', 'earnedBadgeIds',
+                         'onboardingCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /craving_logs/{logId} {
+        allow get: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(logId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'urgeFrequency', 'intensity', 'resistedCount',
+                           'estimatedSpendIdr', 'estimatedSavedIdr', 'triggerNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'urgeFrequency', 'intensity', 'resistedCount',
+                           'estimatedSpendIdr', 'estimatedSavedIdr', 'triggerNote',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCravingLog(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(logId) &&
+                         request.auth.uid == userId &&
+                         isValidCravingLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'urgeFrequency', 'intensity', 'resistedCount',
+                           'estimatedSpendIdr', 'estimatedSavedIdr', 'triggerNote', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(logId) && request.auth.uid == userId;
+      }
+
+      match /mission_progress/{missionId} {
+        allow get: if isSignedIn() && isValidId(missionId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(missionId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().missionId == missionId &&
+                         incoming().keys().hasAll([
+                           'userId', 'missionId', 'difficultyTier', 'completedCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'missionId', 'difficultyTier', 'completedCount',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMissionProgress(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(missionId) &&
+                         request.auth.uid == userId &&
+                         isValidMissionProgress(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().missionId == existing().missionId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(missionId) && request.auth.uid == userId;
+      }
+    }
+
+    match /community_posts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().authorUid == request.auth.uid &&
+                       incoming().supportCount == 0 &&
+                       incoming().keys().hasAll([
+                         'authorUid', 'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                         'daysSmokeFree', 'moneySavedIdr', 'missionsCount', 'badgeLabel',
+                         'progressMessage', 'supportCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorUid', 'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                         'daysSmokeFree', 'moneySavedIdr', 'missionsCount', 'badgeLabel',
+                         'progressMessage', 'supportCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCommunityPost(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidCommunityPost(incoming()) &&
+                       incoming().authorUid == existing().authorUid &&
+                       incoming().createdAt == existing().createdAt && (
+                         (existing().authorUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                            'progressMessage', 'badgeLabel', 'updatedAt'
+                          ])) ||
+                         (incoming().supportCount == existing().supportCount + 1 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'supportCount', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorUid == request.auth.uid;
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(postId) && isValidId(commentId);
+        allow list: if isSignedIn() && isValidId(postId);
+
+        allow create: if isSignedIn() &&
+                         isValidId(postId) &&
+                         isValidId(commentId) &&
+                         incoming().authorUid == request.auth.uid &&
+                         incoming().postId == postId &&
+                         incoming().keys().hasAll([
+                           'postId', 'authorUid', 'authorAlias', 'authorAvatarId',
+                           'authorAvatarColorId', 'commentText', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'postId', 'authorUid', 'authorAlias', 'authorAvatarId',
+                           'authorAvatarColorId', 'commentText', 'createdAt'
+                         ]) &&
+                         isValidCommunityComment(incoming()) &&
+                         exists(/databases/$(database)/documents/community_posts/$(postId));
+
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(postId) && isValidId(commentId) && existing().authorUid == request.auth.uid;
+      }
+    }
+
+    match /app_reviews/{reviewId} {
+      allow get: if isSignedIn() && isValidId(reviewId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       isValidId(reviewId) &&
+                       incoming().authorUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'authorUid', 'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                         'rating', 'suggestionText', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorUid', 'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                         'rating', 'suggestionText', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAppReview(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(reviewId) &&
+                       existing().authorUid == request.auth.uid &&
+                       isValidAppReview(incoming()) &&
+                       incoming().authorUid == existing().authorUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'authorAlias', 'authorAvatarId', 'authorAvatarColorId',
+                         'rating', 'suggestionText', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(reviewId) && existing().authorUid == request.auth.uid;
+    }
+  }
+}

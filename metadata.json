@@ -1,0 +1,6 @@
+{
+  "name": "RESMOKE",
+  "description": "Aplikasi teman perjalanan berhenti merokok dan vape secara anonim untuk remaja dan dewasa, dilengkapi karakter animasi yang bisa dikustomisasi, edukasi bergambar real, data tahunan, misi olahraga, AI tanya-jawab semua topik, dan komunitas suportif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

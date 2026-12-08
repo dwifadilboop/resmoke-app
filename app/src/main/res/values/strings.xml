@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">RESMOKE</string>
+    <string name="tagline">Teman Setiamu Berhenti Merokok &amp; Vape Secara Anonim</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_missions">Misi</string>
+    <string name="nav_education">Edukasi</string>
+    <string name="nav_ai">Tanya AI</string>
+    <string name="nav_community">Komunitas</string>
+    <string name="sign_in_google">Masuk Aman dengan Google</string>
+    <string name="emergency_breath_cta">Darurat: Tahan Keinginan Merokok</string>
+    <string name="privacy_guarantee">Identitas asli &amp; emailmu tidak pernah ditampilkan ke siapa pun.</string>
+</resources>
